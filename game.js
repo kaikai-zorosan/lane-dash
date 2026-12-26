@@ -97,29 +97,8 @@ function move(direction) {
 }
 
 function spawnObject() {
-  const level = Math.floor(score / 6) + 1;
-  let blockCount;
-  if (score >= 300) {
-    blockCount = Math.random() < 0.05 ? 2 : 1;
-  } else if (score >= 200) {
-    blockCount = Math.random() < 0.03 ? 2 : 1;
-  } else if (score >= 100) {
-    blockCount = Math.random() < 0.04 ? 2 : 1;
-  } else if (score >= 70) {
-    blockCount = Math.random() < 0.08 ? 2 : 1;
-  } else if (score >= 50) {
-    blockCount = Math.random() < 0.06 ? 2 : 1;
-  } else if (score >= 30) {
-    blockCount = Math.random() < 0.04 ? 2 : 1;
-  } else if (score >= 20) {
-    blockCount = 1;
-  } else if (level === 1) {
-    blockCount = Math.random() < 0.15 ? 2 : 1;
-  } else if (score >= 8) {
-    blockCount = Math.random() < 0.25 ? 2 : 1;
-  } else {
-    blockCount = 1;
-  }
+  const doubleLaneChance = Math.min(0.45, 0.18 + score * 0.0012);
+  const blockCount = Math.random() < doubleLaneChance ? 2 : 1;
   const availableLanes = [0, 1, 2, 3, 4];
 
   for (let i = availableLanes.length - 1; i > 0; i--) {
@@ -173,7 +152,7 @@ function update(dt) {
   elapsed += dt;
   const level = Math.floor(score / 6) + 1;
   levelText.textContent = level;
-  const speed = Math.min(470, 315 + Math.sqrt(score) * 8);
+  const speed = Math.min(470, 330 + Math.sqrt(score) * 9);
   spawnTimer -= dt * 1000;
   if (spawnTimer <= 0) {
     spawnObject();
