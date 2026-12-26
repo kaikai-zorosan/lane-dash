@@ -101,6 +101,8 @@ function spawnObject() {
   let blockCount;
   if (level === 1) {
     blockCount = Math.random() < 0.15 ? 2 : 1;
+  } else if (score >= 30) {
+    blockCount = Math.random() < 0.18 ? 2 : 1;
   } else if (score >= 20) {
     blockCount = Math.random() < 0.12 ? 2 : 1;
   } else if (score >= 8) {
@@ -161,7 +163,7 @@ function update(dt) {
   elapsed += dt;
   const level = Math.floor(score / 6) + 1;
   levelText.textContent = level;
-  const speed = Math.min(450, 240 + Math.sqrt(score) * 12);
+  const speed = Math.min(500, 270 + Math.sqrt(score) * 12);
   spawnTimer -= dt * 1000;
   if (spawnTimer <= 0) {
     spawnObject();
