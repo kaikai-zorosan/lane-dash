@@ -155,7 +155,7 @@ function update(dt) {
   elapsed += dt;
   const level = Math.floor(score / 6) + 1;
   levelText.textContent = level;
-  const speed = Math.min(800, 340 + score * 18);
+  const speed = Math.min(620, 270 + score * 11);
   spawnTimer -= dt * 1000;
   if (spawnTimer <= 0) {
     spawnObject();
