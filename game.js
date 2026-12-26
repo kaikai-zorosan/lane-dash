@@ -97,9 +97,11 @@ function move(direction) {
 }
 
 function spawnObject() {
-  const level = Math.floor(score / 8) + 1;
-  const maxBlocks = Math.min(3, 1 + Math.floor((level - 1) / 1.5));
-  const blockCount = level === 1 ? 1 : 1 + Math.floor(Math.random() * maxBlocks);
+  const level = Math.floor(score / 6) + 1;
+  const maxBlocks = Math.min(4, 2 + Math.floor((level - 1) / 2));
+  const blockCount = level === 1
+    ? (Math.random() < 0.35 ? 3 : 2)
+    : Math.min(maxBlocks, 2 + Math.floor(Math.random() * (maxBlocks - 1)));
   const availableLanes = [0, 1, 2, 3, 4];
 
   for (let i = availableLanes.length - 1; i > 0; i--) {
@@ -118,7 +120,7 @@ function spawnObject() {
     });
   }
 
-  if (Math.random() < 0.12) {
+  if (Math.random() < 0.08) {
     const openLanes = availableLanes.slice(blockCount);
     if (openLanes.length > 0) {
       const lane = openLanes[Math.floor(Math.random() * openLanes.length)];
@@ -151,13 +153,13 @@ function update(dt) {
   if (state !== "playing") return;
 
   elapsed += dt;
-  const level = Math.floor(score / 8) + 1;
+  const level = Math.floor(score / 6) + 1;
   levelText.textContent = level;
-  const speed = Math.min(760, 300 + score * 15);
+  const speed = Math.min(800, 340 + score * 18);
   spawnTimer -= dt * 1000;
   if (spawnTimer <= 0) {
     spawnObject();
-    spawnTimer = Math.max(380, 900 - score * 22) * (0.72 + Math.random() * 0.46);
+    spawnTimer = Math.max(340, 820 - score * 25) * (0.68 + Math.random() * 0.44);
   }
 
   const targetX = laneCenter(targetLane);
