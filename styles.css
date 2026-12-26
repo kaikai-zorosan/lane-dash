@@ -62,6 +62,13 @@ canvas {
   align-items: flex-end;
 }
 
+.hud-level {
+  position: absolute;
+  left: 50%;
+  align-items: center;
+  transform: translateX(-50%);
+}
+
 .hud span {
   font-size: 10px;
   letter-spacing: 0.18em;
