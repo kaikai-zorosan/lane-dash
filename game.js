@@ -100,19 +100,19 @@ function spawnObject() {
   const level = Math.floor(score / 6) + 1;
   let blockCount;
   if (score >= 300) {
-    blockCount = Math.random() < 0.40 ? 3 : (Math.random() < 0.70 ? 2 : 1);
+    blockCount = Math.random() < 0.25 ? 4 : (Math.random() < 0.85 ? 3 : 2);
   } else if (score >= 200) {
-    blockCount = 1;
+    blockCount = 3;
   } else if (score >= 100) {
-    blockCount = Math.random() < 0.12 ? 2 : 1;
+    blockCount = Math.random() < 0.80 ? 3 : 2;
   } else if (score >= 70) {
-    blockCount = Math.random() < 0.40 ? 1 : 2;
+    blockCount = Math.random() < 0.60 ? 3 : 2;
   } else if (score >= 50) {
-    blockCount = Math.random() < 0.20 ? 1 : 2;
+    blockCount = Math.random() < 0.20 ? 3 : 2;
   } else if (score >= 30) {
     blockCount = 2;
   } else if (score >= 20) {
-    blockCount = 3;
+    blockCount = 1;
   } else if (level === 1) {
     blockCount = Math.random() < 0.15 ? 2 : 1;
   } else if (score >= 8) {
