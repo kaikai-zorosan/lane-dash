@@ -100,7 +100,7 @@ function spawnObject() {
   const level = Math.floor(score / 6) + 1;
   const maxBlocks = Math.min(4, 2 + Math.floor((level - 1) / 2));
   const blockCount = level === 1
-    ? (Math.random() < 0.35 ? 3 : 2)
+    ? (Math.random() < 0.15 ? 2 : 1)
     : Math.min(maxBlocks, 2 + Math.floor(Math.random() * (maxBlocks - 1)));
   const availableLanes = [0, 1, 2, 3, 4];
 
@@ -155,7 +155,7 @@ function update(dt) {
   elapsed += dt;
   const level = Math.floor(score / 6) + 1;
   levelText.textContent = level;
-  const speed = Math.min(450, 230 + Math.sqrt(score) * 14);
+  const speed = Math.min(400, 200 + Math.sqrt(score) * 12);
   spawnTimer -= dt * 1000;
   if (spawnTimer <= 0) {
     spawnObject();
