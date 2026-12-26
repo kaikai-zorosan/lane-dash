@@ -61,7 +61,7 @@ function beep(frequency, duration, volume = 0.05) {
 function startGame() {
   score = 0;
   elapsed = 0;
-  spawnTimer = 500;
+  spawnTimer = 650;
   objects = [];
   particles = [];
   playerLane = 2;
@@ -97,8 +97,8 @@ function move(direction) {
 }
 
 function spawnObject() {
-  const level = Math.floor(score / 10) + 1;
-  const maxBlocks = Math.min(3, 1 + Math.floor((level - 1) / 2));
+  const level = Math.floor(score / 8) + 1;
+  const maxBlocks = Math.min(3, 1 + Math.floor((level - 1) / 1.5));
   const blockCount = level === 1 ? 1 : 1 + Math.floor(Math.random() * maxBlocks);
   const availableLanes = [0, 1, 2, 3, 4];
 
@@ -118,7 +118,7 @@ function spawnObject() {
     });
   }
 
-  if (Math.random() < 0.18) {
+  if (Math.random() < 0.12) {
     const openLanes = availableLanes.slice(blockCount);
     if (openLanes.length > 0) {
       const lane = openLanes[Math.floor(Math.random() * openLanes.length)];
@@ -151,13 +151,13 @@ function update(dt) {
   if (state !== "playing") return;
 
   elapsed += dt;
-  const level = Math.floor(score / 10) + 1;
+  const level = Math.floor(score / 8) + 1;
   levelText.textContent = level;
-  const speed = Math.min(700, 260 + score * 12);
+  const speed = Math.min(760, 300 + score * 15);
   spawnTimer -= dt * 1000;
   if (spawnTimer <= 0) {
     spawnObject();
-    spawnTimer = Math.max(420, 1050 - score * 18) * (0.75 + Math.random() * 0.5);
+    spawnTimer = Math.max(380, 900 - score * 22) * (0.72 + Math.random() * 0.46);
   }
 
   const targetX = laneCenter(targetLane);
