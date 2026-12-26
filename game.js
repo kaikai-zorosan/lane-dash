@@ -101,6 +101,8 @@ function spawnObject() {
   let blockCount;
   if (level === 1) {
     blockCount = Math.random() < 0.15 ? 2 : 1;
+  } else if (score >= 20) {
+    blockCount = 1;
   } else if (score >= 8) {
     blockCount = Math.random() < 0.25 ? 2 : 1;
   } else {
