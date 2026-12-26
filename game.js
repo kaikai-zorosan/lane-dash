@@ -99,22 +99,22 @@ function move(direction) {
 function spawnObject() {
   const level = Math.floor(score / 6) + 1;
   let blockCount;
-  if (level === 1) {
-    blockCount = Math.random() < 0.15 ? 2 : 1;
-  } else if (score >= 300) {
-    blockCount = Math.random() < 0.18 ? 3 : (Math.random() < 0.60 ? 2 : 1);
+  if (score >= 300) {
+    blockCount = Math.random() < 0.40 ? 3 : (Math.random() < 0.70 ? 2 : 1);
   } else if (score >= 200) {
-    blockCount = Math.random() < 0.10 ? 3 : (Math.random() < 0.50 ? 2 : 1);
+    blockCount = 1;
   } else if (score >= 100) {
-    blockCount = Math.random() < 0.35 ? 2 : 1;
-  } else if (score >= 70) {
-    blockCount = Math.random() < 0.35 ? 2 : 1;
-  } else if (score >= 50) {
-    blockCount = Math.random() < 0.28 ? 2 : 1;
-  } else if (score >= 30) {
-    blockCount = Math.random() < 0.18 ? 2 : 1;
-  } else if (score >= 20) {
     blockCount = Math.random() < 0.12 ? 2 : 1;
+  } else if (score >= 70) {
+    blockCount = Math.random() < 0.40 ? 1 : 2;
+  } else if (score >= 50) {
+    blockCount = Math.random() < 0.20 ? 1 : 2;
+  } else if (score >= 30) {
+    blockCount = 2;
+  } else if (score >= 20) {
+    blockCount = 3;
+  } else if (level === 1) {
+    blockCount = Math.random() < 0.15 ? 2 : 1;
   } else if (score >= 8) {
     blockCount = Math.random() < 0.25 ? 2 : 1;
   } else {
@@ -173,7 +173,7 @@ function update(dt) {
   elapsed += dt;
   const level = Math.floor(score / 6) + 1;
   levelText.textContent = level;
-  const speed = Math.min(410, 280 + Math.sqrt(score) * 8);
+  const speed = Math.min(450, 300 + Math.sqrt(score) * 8);
   spawnTimer -= dt * 1000;
   if (spawnTimer <= 0) {
     spawnObject();
