@@ -116,8 +116,8 @@ function move(direction) {
 }
 
 function spawnObject() {
-  const multiLaneChance = Math.min(0.68, 0.30 + score * 0.0018);
-  const tripleLaneChance = Math.min(0.20, 0.04 + score * 0.0003);
+  const multiLaneChance = Math.min(0.72, 0.35 + score * 0.0018);
+  const tripleLaneChance = Math.min(0.22, 0.05 + score * 0.0003);
   let blockCount = 1;
   if (Math.random() < tripleLaneChance) {
     blockCount = 3;
