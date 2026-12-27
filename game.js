@@ -27,6 +27,7 @@ let objects = [];
 let particles = [];
 let coinsTowardBarrier = 0;
 let barrierCharges = 0;
+let itemBarrierActive = false;
 let dashTimer = 0;
 let invincibleTimer = 0;
 let warpFlash = 0;
@@ -34,7 +35,7 @@ let audioContext = null;
 bestText.textContent = best;
 
 function updatePowerUpHud() {
-  coinProgressText.textContent = `${coinsTowardBarrier}/10 · ${barrierCharges}`;
+  coinProgressText.textContent = `${coinsTowardBarrier}/10 · ${barrierCharges}${itemBarrierActive ? " + ACTIVE" : ""}`;
 }
 
 function resize() {
@@ -77,6 +78,7 @@ function startGame() {
   particles = [];
   coinsTowardBarrier = 0;
   barrierCharges = 0;
+  itemBarrierActive = false;
   updatePowerUpHud();
   dashTimer = 0;
   invincibleTimer = 0;
@@ -242,7 +244,7 @@ function update(dt) {
       burst(laneCenter(object.lane), object.y, "#ffcf4a");
       beep(760, 0.09, 0.05);
     } else if (object.type === "barrier") {
-      barrierCharges++;
+      itemBarrierActive = true;
       updatePowerUpHud();
       burst(laneCenter(object.lane), object.y, "#55e6c1");
       beep(620, 0.14, 0.05);
@@ -262,6 +264,12 @@ function update(dt) {
       if (dashTimer > 0 || invincibleTimer > 0) {
         object.hit = true;
         burst(playerX, playerY, dashTimer > 0 ? "#c77dff" : "#6ab8ff");
+      } else if (itemBarrierActive) {
+        itemBarrierActive = false;
+        updatePowerUpHud();
+        object.hit = true;
+        burst(playerX, playerY, "#55e6c1");
+        beep(460, 0.16, 0.06);
       } else if (barrierCharges > 0) {
         barrierCharges--;
         updatePowerUpHud();
@@ -423,7 +431,7 @@ function drawPlayer() {
   const y = height - 105;
   ctx.save();
   ctx.translate(playerX, y);
-  if (dashTimer > 0 || invincibleTimer > 0 || barrierCharges > 0) {
+  if (dashTimer > 0 || invincibleTimer > 0 || barrierCharges > 0 || itemBarrierActive) {
     const shieldColor = dashTimer > 0 ? "#c77dff" : invincibleTimer > 0 ? "#6ab8ff" : "#55e6c1";
     ctx.strokeStyle = shieldColor;
     ctx.lineWidth = 3;
