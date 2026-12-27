@@ -23,6 +23,7 @@ let elapsed = 0;
 let spawnTimer = 0;
 let objects = [];
 let particles = [];
+let hasBarrier = false;
 let audioContext = null;
 bestText.textContent = best;
 
@@ -64,6 +65,7 @@ function startGame() {
   spawnTimer = 650;
   objects = [];
   particles = [];
+  hasBarrier = false;
   playerLane = 2;
   targetLane = 2;
   playerX = laneCenter(playerLane);
@@ -123,15 +125,17 @@ function spawnObject() {
     });
   }
 
-  if (Math.random() < 0.08) {
+  const pickupRoll = Math.random();
+  const pickupType = pickupRoll < 0.05 ? "barrier" : pickupRoll < 0.13 ? "coin" : null;
+  if (pickupType) {
     const openLanes = availableLanes.slice(blockCount);
     if (openLanes.length > 0) {
       const lane = openLanes[Math.floor(Math.random() * openLanes.length)];
       objects.push({
         lane,
         y: -70,
-        size: 18,
-        type: "coin",
+        size: pickupType === "barrier" ? 20 : 18,
+        type: pickupType,
         hit: false
       });
     }
@@ -181,10 +185,22 @@ function update(dt) {
           scoreText.textContent = score;
           burst(laneCenter(object.lane), object.y, "#ffcf4a");
           beep(760, 0.09, 0.05);
+        } else if (object.type === "barrier") {
+          object.hit = true;
+          hasBarrier = true;
+          burst(laneCenter(object.lane), object.y, "#55e6c1");
+          beep(620, 0.14, 0.05);
         } else {
-          burst(playerX, playerY, "#ff6078");
-          endGame();
-          return;
+          if (hasBarrier) {
+            hasBarrier = false;
+            object.hit = true;
+            burst(playerX, playerY, "#55e6c1");
+            beep(460, 0.16, 0.06);
+          } else {
+            burst(playerX, playerY, "#ff6078");
+            endGame();
+            return;
+          }
         }
       }
     }
@@ -270,10 +286,41 @@ function drawCoin(object) {
   ctx.restore();
 }
 
+function drawBarrier(object) {
+  const x = laneCenter(object.lane);
+  ctx.save();
+  ctx.translate(x, object.y);
+  ctx.fillStyle = "#55e6c1";
+  ctx.shadowColor = "rgba(85, 230, 193, 0.8)";
+  ctx.shadowBlur = 22;
+  ctx.beginPath();
+  ctx.moveTo(0, -object.size);
+  ctx.lineTo(object.size * 0.8, -object.size * 0.55);
+  ctx.lineTo(object.size * 0.65, object.size * 0.35);
+  ctx.lineTo(0, object.size);
+  ctx.lineTo(-object.size * 0.65, object.size * 0.35);
+  ctx.lineTo(-object.size * 0.8, -object.size * 0.55);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#eafffa";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawPlayer() {
   const y = height - 105;
   ctx.save();
   ctx.translate(playerX, y);
+  if (hasBarrier) {
+    ctx.strokeStyle = "rgba(85, 230, 193, 0.9)";
+    ctx.lineWidth = 3;
+    ctx.shadowColor = "#55e6c1";
+    ctx.shadowBlur = 22;
+    ctx.beginPath();
+    ctx.arc(0, 0, 39 + Math.sin(elapsed * 8) * 2, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   ctx.fillStyle = "rgba(85, 230, 193, 0.18)";
   ctx.beginPath();
   ctx.ellipse(0, 35, 32, 10, 0, 0, Math.PI * 2);
@@ -305,7 +352,9 @@ function drawParticles() {
 function draw() {
   drawBackground();
   for (const object of objects) {
+    if (object.hit) continue;
     if (object.type === "coin") drawCoin(object);
+    else if (object.type === "barrier") drawBarrier(object);
     else drawBlock(object);
   }
   drawParticles();
