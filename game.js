@@ -7,6 +7,7 @@ const message = document.getElementById("message");
 const scoreText = document.getElementById("score");
 const bestText = document.getElementById("best");
 const levelText = document.getElementById("level");
+const coinProgressText = document.getElementById("coin-progress");
 
 const LANES = 5;
 let width = 0;
@@ -23,12 +24,17 @@ let elapsed = 0;
 let spawnTimer = 0;
 let objects = [];
 let particles = [];
-let hasBarrier = false;
+let coinsTowardBarrier = 0;
+let barrierCharges = 0;
 let dashTimer = 0;
 let invincibleTimer = 0;
 let warpFlash = 0;
 let audioContext = null;
 bestText.textContent = best;
+
+function updatePowerUpHud() {
+  coinProgressText.textContent = `${coinsTowardBarrier}/10 · ${barrierCharges}`;
+}
 
 function resize() {
   const rect = canvas.getBoundingClientRect();
@@ -68,7 +74,9 @@ function startGame() {
   spawnTimer = 650;
   objects = [];
   particles = [];
-  hasBarrier = false;
+  coinsTowardBarrier = 0;
+  barrierCharges = 0;
+  updatePowerUpHud();
   dashTimer = 0;
   invincibleTimer = 0;
   warpFlash = 0;
@@ -218,10 +226,19 @@ function update(dt) {
     if (object.type === "coin") {
       score += 5;
       scoreText.textContent = score;
+      coinsTowardBarrier++;
+      if (coinsTowardBarrier === 10) {
+        coinsTowardBarrier = 0;
+        barrierCharges++;
+        burst(laneCenter(object.lane), object.y, "#55e6c1");
+        beep(920, 0.22, 0.06);
+      }
+      updatePowerUpHud();
       burst(laneCenter(object.lane), object.y, "#ffcf4a");
       beep(760, 0.09, 0.05);
     } else if (object.type === "barrier") {
-      hasBarrier = true;
+      barrierCharges++;
+      updatePowerUpHud();
       burst(laneCenter(object.lane), object.y, "#55e6c1");
       beep(620, 0.14, 0.05);
     } else if (object.type === "dash") {
@@ -240,8 +257,9 @@ function update(dt) {
       if (dashTimer > 0 || invincibleTimer > 0) {
         object.hit = true;
         burst(playerX, playerY, dashTimer > 0 ? "#c77dff" : "#6ab8ff");
-      } else if (hasBarrier) {
-        hasBarrier = false;
+      } else if (barrierCharges > 0) {
+        barrierCharges--;
+        updatePowerUpHud();
         object.hit = true;
         burst(playerX, playerY, "#55e6c1");
         beep(460, 0.16, 0.06);
@@ -400,7 +418,7 @@ function drawPlayer() {
   const y = height - 105;
   ctx.save();
   ctx.translate(playerX, y);
-  if (dashTimer > 0 || invincibleTimer > 0 || hasBarrier) {
+  if (dashTimer > 0 || invincibleTimer > 0 || barrierCharges > 0) {
     const shieldColor = dashTimer > 0 ? "#c77dff" : invincibleTimer > 0 ? "#6ab8ff" : "#55e6c1";
     ctx.strokeStyle = shieldColor;
     ctx.lineWidth = 3;
