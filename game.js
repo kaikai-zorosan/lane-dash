@@ -24,6 +24,9 @@ let spawnTimer = 0;
 let objects = [];
 let particles = [];
 let hasBarrier = false;
+let dashTimer = 0;
+let invincibleTimer = 0;
+let warpFlash = 0;
 let audioContext = null;
 bestText.textContent = best;
 
@@ -66,6 +69,9 @@ function startGame() {
   objects = [];
   particles = [];
   hasBarrier = false;
+  dashTimer = 0;
+  invincibleTimer = 0;
+  warpFlash = 0;
   playerLane = 2;
   targetLane = 2;
   playerX = laneCenter(playerLane);
@@ -126,7 +132,11 @@ function spawnObject() {
   }
 
   const pickupRoll = Math.random();
-  const pickupType = pickupRoll < 0.05 ? "barrier" : pickupRoll < 0.13 ? "coin" : null;
+  let pickupType = null;
+  if (pickupRoll < 0.04) pickupType = "barrier";
+  else if (pickupRoll < 0.07) pickupType = "dash";
+  else if (pickupRoll < 0.11) pickupType = "invincible";
+  else if (pickupRoll < 0.19) pickupType = "coin";
   if (pickupType) {
     const openLanes = availableLanes.slice(blockCount);
     if (openLanes.length > 0) {
@@ -134,7 +144,7 @@ function spawnObject() {
       objects.push({
         lane,
         y: -70,
-        size: pickupType === "barrier" ? 20 : 18,
+        size: pickupType === "coin" ? 18 : 20,
         type: pickupType,
         hit: false
       });
@@ -156,13 +166,36 @@ function burst(x, y, color) {
   }
 }
 
+function activateDash() {
+  dashTimer = 3;
+  warpFlash = 0.3;
+  const playerY = height - 105;
+  let skipped = 0;
+  for (const object of objects) {
+    if (object.type === "block" && !object.hit && object.y >= 0 && object.y <= playerY) {
+      object.hit = true;
+      skipped++;
+    }
+  }
+  if (skipped > 0) {
+    score += skipped;
+    scoreText.textContent = score;
+  }
+  burst(playerX, playerY, "#c77dff");
+  beep(880, 0.22, 0.07);
+}
+
 function update(dt) {
   if (state !== "playing") return;
 
   elapsed += dt;
+  dashTimer = Math.max(0, dashTimer - dt);
+  invincibleTimer = Math.max(0, invincibleTimer - dt);
+  warpFlash = Math.max(0, warpFlash - dt);
   const level = Math.floor(score / 6) + 1;
   levelText.textContent = level;
-  const speed = Math.min(500, 350 + Math.sqrt(score) * 9);
+  const baseSpeed = Math.min(500, 350 + Math.sqrt(score) * 9);
+  const speed = dashTimer > 0 ? Math.min(900, baseSpeed * 2) : baseSpeed;
   spawnTimer -= dt * 1000;
   if (spawnTimer <= 0) {
     spawnObject();
@@ -172,39 +205,52 @@ function update(dt) {
   const targetX = laneCenter(targetLane);
   playerX += (targetX - playerX) * Math.min(1, dt * 14);
 
+  for (const object of objects) {
+    object.y += speed * dt;
+  }
+
+  const playerY = height - 105;
+  for (const object of objects) {
+    if (object.hit || object.type === "block" || object.lane !== targetLane) continue;
+    if (Math.abs(object.y - playerY) >= 45) continue;
+
+    object.hit = true;
+    if (object.type === "coin") {
+      score += 5;
+      scoreText.textContent = score;
+      burst(laneCenter(object.lane), object.y, "#ffcf4a");
+      beep(760, 0.09, 0.05);
+    } else if (object.type === "barrier") {
+      hasBarrier = true;
+      burst(laneCenter(object.lane), object.y, "#55e6c1");
+      beep(620, 0.14, 0.05);
+    } else if (object.type === "dash") {
+      activateDash();
+    } else if (object.type === "invincible") {
+      invincibleTimer = 5;
+      burst(laneCenter(object.lane), object.y, "#6ab8ff");
+      beep(700, 0.18, 0.05);
+    }
+  }
+
   for (let i = objects.length - 1; i >= 0; i--) {
     const object = objects[i];
-    object.y += speed * dt;
-
-    if (object.lane === targetLane && !object.hit) {
-      const playerY = height - 105;
-      if (Math.abs(object.y - playerY) < 45) {
-        if (object.type === "coin") {
-          object.hit = true;
-          score += 5;
-          scoreText.textContent = score;
-          burst(laneCenter(object.lane), object.y, "#ffcf4a");
-          beep(760, 0.09, 0.05);
-        } else if (object.type === "barrier") {
-          object.hit = true;
-          hasBarrier = true;
-          burst(laneCenter(object.lane), object.y, "#55e6c1");
-          beep(620, 0.14, 0.05);
-        } else {
-          if (hasBarrier) {
-            hasBarrier = false;
-            object.hit = true;
-            burst(playerX, playerY, "#55e6c1");
-            beep(460, 0.16, 0.06);
-          } else {
-            burst(playerX, playerY, "#ff6078");
-            endGame();
-            return;
-          }
-        }
+    if (!object.hit && object.type === "block" && object.lane === targetLane &&
+        Math.abs(object.y - playerY) < 45) {
+      if (dashTimer > 0 || invincibleTimer > 0) {
+        object.hit = true;
+        burst(playerX, playerY, dashTimer > 0 ? "#c77dff" : "#6ab8ff");
+      } else if (hasBarrier) {
+        hasBarrier = false;
+        object.hit = true;
+        burst(playerX, playerY, "#55e6c1");
+        beep(460, 0.16, 0.06);
+      } else {
+        burst(playerX, playerY, "#ff6078");
+        endGame();
+        return;
       }
     }
-
     if (object.y > height + 80) {
       if (!object.hit && object.type === "block") {
         score += 1;
@@ -308,14 +354,57 @@ function drawBarrier(object) {
   ctx.restore();
 }
 
+function drawDashItem(object) {
+  const x = laneCenter(object.lane);
+  ctx.save();
+  ctx.translate(x, object.y);
+  ctx.rotate(Math.sin(elapsed * 6) * 0.12);
+  ctx.fillStyle = "#c77dff";
+  ctx.shadowColor = "rgba(199, 125, 255, 0.85)";
+  ctx.shadowBlur = 24;
+  ctx.beginPath();
+  ctx.moveTo(3, -object.size);
+  ctx.lineTo(-object.size * 0.65, 1);
+  ctx.lineTo(-4, 1);
+  ctx.lineTo(-8, object.size);
+  ctx.lineTo(object.size * 0.7, -5);
+  ctx.lineTo(7, -5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawInvincibilityItem(object) {
+  const x = laneCenter(object.lane);
+  ctx.save();
+  ctx.translate(x, object.y);
+  ctx.rotate(elapsed * 2);
+  ctx.fillStyle = "#6ab8ff";
+  ctx.shadowColor = "rgba(106, 184, 255, 0.85)";
+  ctx.shadowBlur = 22;
+  ctx.beginPath();
+  for (let point = 0; point < 10; point++) {
+    const angle = -Math.PI / 2 + (point * Math.PI) / 5;
+    const radius = point % 2 === 0 ? object.size : object.size * 0.48;
+    const px = Math.cos(angle) * radius;
+    const py = Math.sin(angle) * radius;
+    if (point === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawPlayer() {
   const y = height - 105;
   ctx.save();
   ctx.translate(playerX, y);
-  if (hasBarrier) {
-    ctx.strokeStyle = "rgba(85, 230, 193, 0.9)";
+  if (dashTimer > 0 || invincibleTimer > 0 || hasBarrier) {
+    const shieldColor = dashTimer > 0 ? "#c77dff" : invincibleTimer > 0 ? "#6ab8ff" : "#55e6c1";
+    ctx.strokeStyle = shieldColor;
     ctx.lineWidth = 3;
-    ctx.shadowColor = "#55e6c1";
+    ctx.shadowColor = shieldColor;
     ctx.shadowBlur = 22;
     ctx.beginPath();
     ctx.arc(0, 0, 39 + Math.sin(elapsed * 8) * 2, 0, Math.PI * 2);
@@ -349,16 +438,38 @@ function drawParticles() {
   ctx.globalAlpha = 1;
 }
 
+function drawWarpFlash() {
+  if (warpFlash <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = Math.min(0.18, warpFlash * 0.6);
+  ctx.fillStyle = "#c77dff";
+  ctx.fillRect(0, 0, width, height);
+  ctx.globalAlpha = Math.min(0.6, warpFlash * 2);
+  ctx.strokeStyle = "#f4e8ff";
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 10; i++) {
+    const x = (width / 10) * i + ((elapsed * 800) % (width / 10));
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x - 45, height);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function draw() {
   drawBackground();
   for (const object of objects) {
     if (object.hit) continue;
     if (object.type === "coin") drawCoin(object);
     else if (object.type === "barrier") drawBarrier(object);
+    else if (object.type === "dash") drawDashItem(object);
+    else if (object.type === "invincible") drawInvincibilityItem(object);
     else drawBlock(object);
   }
   drawParticles();
   drawPlayer();
+  drawWarpFlash();
 }
 
 function loop(now) {
