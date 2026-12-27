@@ -105,8 +105,8 @@ function move(direction) {
 }
 
 function spawnObject() {
-  const multiLaneChance = Math.min(0.65, 0.28 + score * 0.0018);
-  const tripleLaneChance = Math.min(0.18, 0.03 + score * 0.0003);
+  const multiLaneChance = Math.min(0.68, 0.30 + score * 0.0018);
+  const tripleLaneChance = Math.min(0.20, 0.04 + score * 0.0003);
   let blockCount = 1;
   if (Math.random() < tripleLaneChance) {
     blockCount = 3;
@@ -194,7 +194,7 @@ function update(dt) {
   warpFlash = Math.max(0, warpFlash - dt);
   const level = Math.floor(score / 6) + 1;
   levelText.textContent = level;
-  const baseSpeed = Math.min(500, 350 + Math.sqrt(score) * 9);
+  const baseSpeed = Math.min(510, 360 + Math.sqrt(score) * 9);
   const speed = dashTimer > 0 ? Math.min(900, baseSpeed * 2) : baseSpeed;
   spawnTimer -= dt * 1000;
   if (spawnTimer <= 0) {
