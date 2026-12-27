@@ -194,7 +194,7 @@ function update(dt) {
   warpFlash = Math.max(0, warpFlash - dt);
   const level = Math.floor(score / 6) + 1;
   levelText.textContent = level;
-  const baseSpeed = Math.min(510, 360 + Math.sqrt(score) * 9);
+  const baseSpeed = Math.min(520, 370 + Math.sqrt(score) * 9);
   const speed = dashTimer > 0 ? Math.min(900, baseSpeed * 2) : baseSpeed;
   spawnTimer -= dt * 1000;
   if (spawnTimer <= 0) {
