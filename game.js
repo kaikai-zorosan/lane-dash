@@ -54,6 +54,10 @@ function laneCenter(lane) {
   return laneWidth * lane + laneWidth / 2;
 }
 
+function getLevel() {
+  return Math.floor(score / 6) + 1;
+}
+
 function beep(frequency, duration, volume = 0.05) {
   try {
     audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
@@ -118,8 +122,9 @@ function move(direction) {
 }
 
 function spawnObject() {
-  const multiLaneChance = Math.min(0.72, 0.35 + score * 0.0018);
-  const tripleLaneChance = Math.min(0.22, 0.05 + score * 0.0003);
+  const level = getLevel();
+  const multiLaneChance = Math.min(0.72, 0.35 + (level - 1) * 0.025);
+  const tripleLaneChance = Math.min(0.22, 0.05 + (level - 1) * 0.008);
   let blockCount = 1;
   if (Math.random() < tripleLaneChance) {
     blockCount = 3;
@@ -205,16 +210,16 @@ function update(dt) {
   dashTimer = Math.max(0, dashTimer - dt);
   invincibleTimer = Math.max(0, invincibleTimer - dt);
   warpFlash = Math.max(0, warpFlash - dt);
-  const level = Math.floor(score / 6) + 1;
+  const level = getLevel();
   levelText.textContent = level;
-  const baseSpeed = Math.min(650, 370 + Math.sqrt(score) * 11);
+  const baseSpeed = Math.min(650, 370 + (level - 1) * 12);
   const speed = dashTimer > 0
     ? Math.min(1300, baseSpeed * 2)
     : baseSpeed;
   spawnTimer -= dt * 1000;
   if (spawnTimer <= 0) {
     spawnObject();
-    spawnTimer = Math.max(340, 820 - score * 25) * (0.68 + Math.random() * 0.44);
+    spawnTimer = Math.max(340, 820 - (level - 1) * 20) * (0.68 + Math.random() * 0.44);
   }
 
   const targetX = laneCenter(targetLane);
