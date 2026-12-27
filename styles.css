@@ -133,10 +133,21 @@ h1 {
 }
 
 #message {
-  margin: 24px 0;
+  margin: 18px 0 14px;
   color: #d4d9e7;
   font-family: "Helvetica Neue", sans-serif;
   font-size: 15px;
+}
+
+.item-guide {
+  margin: 0 0 22px;
+  color: #c5ccdc;
+  font: 12px/1.6 "Helvetica Neue", sans-serif;
+  text-align: left;
+}
+
+.item-guide p {
+  margin: 3px 0;
 }
 
 button {

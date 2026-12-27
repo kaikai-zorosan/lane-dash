@@ -4,6 +4,7 @@ const overlay = document.getElementById("overlay");
 const startButton = document.getElementById("start");
 const title = document.getElementById("title");
 const message = document.getElementById("message");
+const itemGuide = document.getElementById("item-guide");
 const scoreText = document.getElementById("score");
 const bestText = document.getElementById("best");
 const levelText = document.getElementById("level");
@@ -86,6 +87,7 @@ function startGame() {
   scoreText.textContent = "0";
   levelText.textContent = "1";
   state = "playing";
+  itemGuide.hidden = false;
   overlay.classList.add("hidden");
   lastTime = performance.now();
   beep(520, 0.08);
@@ -101,6 +103,7 @@ function endGame() {
   title.innerHTML = "GAME<br>OVER";
   message.textContent = `スコア ${score}　ベスト ${best}`;
   startButton.textContent = "もう一回";
+  itemGuide.hidden = true;
   overlay.classList.remove("hidden");
   beep(110, 0.35, 0.08);
 }
