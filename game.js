@@ -205,11 +205,10 @@ function update(dt) {
   warpFlash = Math.max(0, warpFlash - dt);
   const level = Math.floor(score / 6) + 1;
   levelText.textContent = level;
-  const baseSpeed = Math.min(520, 370 + Math.sqrt(score) * 9);
-  const lateGameSpeed = score >= 300 ? 30 + Math.min(50, (score - 300) * 0.25) : 0;
+  const baseSpeed = Math.min(650, 370 + Math.sqrt(score) * 11);
   const speed = dashTimer > 0
-    ? Math.min(1100, (baseSpeed + lateGameSpeed) * 2)
-    : Math.min(600, baseSpeed + lateGameSpeed);
+    ? Math.min(1300, baseSpeed * 2)
+    : baseSpeed;
   spawnTimer -= dt * 1000;
   if (spawnTimer <= 0) {
     spawnObject();
