@@ -206,7 +206,10 @@ function update(dt) {
   const level = Math.floor(score / 6) + 1;
   levelText.textContent = level;
   const baseSpeed = Math.min(520, 370 + Math.sqrt(score) * 9);
-  const speed = dashTimer > 0 ? Math.min(900, baseSpeed * 2) : baseSpeed;
+  const lateGameSpeed = score >= 300 ? 30 + Math.min(50, (score - 300) * 0.25) : 0;
+  const speed = dashTimer > 0
+    ? Math.min(1100, (baseSpeed + lateGameSpeed) * 2)
+    : Math.min(600, baseSpeed + lateGameSpeed);
   spawnTimer -= dt * 1000;
   if (spawnTimer <= 0) {
     spawnObject();
